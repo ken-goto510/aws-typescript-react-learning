@@ -1,0 +1,11 @@
+{
+  "name": "week-02-generics",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "check": "tsc --strict --target es2022 --module commonjs --outDir dist src/generics.ts src/check.ts && node dist/check.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
