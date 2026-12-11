@@ -12,13 +12,17 @@ export function selectVisibleTodos(todos: Todo[], filter: TodoFilter): Todo[] {
   // TODO: filter に合う Todo だけを新しい配列で返す。
   // "all" は全件、"active" は未完了のみ、"done" は完了のみ。
   // 元の配列は変更しないこと。
-  void todos;
-  void filter;
-  throw new Error("not implemented");
+  switch(filter){
+    case "all":
+      return todos
+    case "active":
+      return todos.filter((todo) => !todo.done)
+    case "done":
+      return todos.filter((todo) => todo.done)
+  }
 }
 
 export function countActive(todos: Todo[]): number {
   // TODO: 未完了（done === false）の件数を返す。
-  void todos;
-  throw new Error("not implemented");
+  return todos.filter((todo) => !todo.done).length
 }

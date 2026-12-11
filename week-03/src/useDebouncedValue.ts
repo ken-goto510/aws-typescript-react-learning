@@ -9,9 +9,11 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
   // 3. クリーンアップで clearTimeout する
   // 依存配列は [value, delayMs]
   void delayMs;
-  const [debounced] = useState(value);
+  const [debounced,setDebounced] = useState(value);
   useEffect(() => {
     // TODO: タイマーを張って、クリーンアップを返す
+    const id = setTimeout(() => setDebounced(value),delayMs)
+    return () => clearTimeout(id)
   }, [value, delayMs]);
   return debounced;
 }

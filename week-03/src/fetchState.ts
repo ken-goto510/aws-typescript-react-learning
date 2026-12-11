@@ -1,5 +1,7 @@
 // 3a: 非同期状態を判別可能ユニオンで表し、遷移を reducer で書く
 
+import { useReducer } from "react";
+
 export type FetchState<T> =
   | { status: "idle" }
   | { status: "loading" }
@@ -23,6 +25,22 @@ export function fetchReducer<T>(
   // - "reset"   -> { status: "idle" }
   // default では never チェックで網羅性を担保する（Week 1 の応用）。
   // state は変更せず、新しいオブジェクトを返すこと。
-  void state;
-  throw new Error("not implemented");
+  switch(action.type){
+    case "fetch":
+      return {
+        status:"loading"
+      }
+    case "resolve":
+      return {
+        status:"success",data:action.data   
+      }
+    case "reject":
+      return {
+        status: "error", message: action.message
+      }
+    case "reset":
+      return {
+        status: "idle"
+      }
+  }
 }
