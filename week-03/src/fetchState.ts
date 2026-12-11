@@ -42,5 +42,8 @@ export function fetchReducer<T>(
       return {
         status: "idle"
       }
+    default:
+      const check:never = action;
+      throw new Error();
   }
 }

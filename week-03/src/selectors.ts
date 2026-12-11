@@ -14,11 +14,14 @@ export function selectVisibleTodos(todos: Todo[], filter: TodoFilter): Todo[] {
   // 元の配列は変更しないこと。
   switch(filter){
     case "all":
-      return todos
+      return [...todos]
     case "active":
       return todos.filter((todo) => !todo.done)
     case "done":
       return todos.filter((todo) => todo.done)
+    default:
+      const check:never = filter;
+      throw new Error();
   }
 }
 
