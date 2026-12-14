@@ -27,22 +27,40 @@ export interface PolicyDocument {
 export function buildS3ReadOnlyPolicy(bucketName: string): PolicyDocument {
   void bucketName;
   // TODO: 実装する
-  return { Version: "2012-10-17", Statement: [] };
+  return { 
+    Version: "2012-10-17", 
+    Statement: [
+      {
+        Effect:"Allow",
+        Action:["s3:ListBucket"],
+        Resource:[`arn:aws:s3:::${bucketName}`]
+      },
+      {
+        Effect:"Allow",
+        Action:["s3:GetObject"],
+        Resource:[`arn:aws:s3:::${bucketName}/*`]
+      }
+    ] 
+  };
 }
 
 function actionMatches(pattern: string, action: string): boolean {
   // TODO: pattern が "*" なら常に一致、それ以外は完全一致
   void pattern;
   void action;
-  return false;
+  return (pattern == "*" || pattern == action);
 }
 
 function resourceMatches(pattern: string, resource: string): boolean {
   // TODO: 完全一致、または pattern が "/*" で終わる場合は前方一致
   //       （例: "arn:aws:s3:::b/*" は "arn:aws:s3:::b/key" に一致し、
   //             "arn:aws:s3:::b" 自体には一致しない）
-  void pattern;
-  void resource;
+  if(pattern == resource){
+    return true
+  }
+  if(pattern.endsWith("/*")){
+    return resource.startsWith(pattern.slice(0,-1))
+  }
   return false;
 }
 
@@ -59,11 +77,21 @@ export function evaluatePolicy(
   action: string,
   resource: string,
 ): Effect {
-  void statements;
-  void action;
-  void resource;
-  void actionMatches;
-  void resourceMatches;
-  // TODO: 実装する
-  return "Deny";
+  let allowed = false
+  for(const statement of statements){
+    const matched = 
+      statement.Action.some((a) => actionMatches(a,action)) &&
+      statement.Resource.some((r) => resourceMatches(r,resource))
+    
+    if(!matched){
+      continue;
+    }
+
+    if(statement.Effect == "Deny"){
+      return "Deny"
+    }
+    allowed = true;
+  }
+
+  return allowed ? "Allow" : "Deny";
 }

@@ -23,7 +23,11 @@ export type SubnetKind = "public" | "private" | "isolated";
 export function classifySubnet(routes: Route[]): SubnetKind {
   void routes;
   // TODO: 実装する
-  return "isolated";
+  const default_route = routes.filter((route) => route.destinationCidr == "0.0.0.0/0")
+  if(default_route.length == 0){
+    return "isolated"
+  }
+  return default_route.some((route) => route.target == "igw") ? "public" : "private"
 }
 
 /**
@@ -36,6 +40,6 @@ export function classifySubnet(routes: Route[]): SubnetKind {
  */
 export function isPrivateIp(ip: string): boolean {
   void ip;
-  // TODO: 実装する
-  return false;
+  const [a, b] = ip.split(".").map(Number);
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
