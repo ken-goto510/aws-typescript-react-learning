@@ -1,0 +1,1 @@
+{"devDependencies":{"ts-node":"^10.9.2","typescript":"^5.9.0"},"name":"week-04","private":true,"scripts":{"check":"tsc --noEmit && ts-node src/check.ts"}}
