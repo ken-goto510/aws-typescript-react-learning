@@ -25,8 +25,14 @@ export type Fetcher = (url: string) => Promise<{
 // - null を弾く（typeof null === "object"）
 // - id が number、name が string であること
 export function isUser(value: unknown): value is User {
-  void value;
-  return false;
+  return (
+    value != null &&
+    typeof value == "object" &&
+    "id" in value &&
+    typeof value.id == "number" &&
+    "name" in value &&
+    typeof value.name == "string"
+  )
 }
 
 // TODO: /users/<id> を取得して ApiResult<User> を返す。
@@ -39,7 +45,18 @@ export async function fetchUser(
   fetcher: Fetcher,
   id: number,
 ): Promise<ApiResult<User>> {
-  void fetcher;
-  void id;
-  return { ok: false, error: { kind: "network" } };
+  try{
+    const url:string = `/users/${id}`
+    const res = await fetcher(url);
+    const body = await res.json();
+    if(!res.ok){
+      return { ok: false, error: { kind: "http", status:res.status} }
+    }
+    if(!isUser(body)){
+      return { ok: false, error: { kind: "parse" } }
+    }
+    return { ok: true,  data: body};
+  }catch{
+    return { ok: false, error: { kind: "network" } };
+  }
 }

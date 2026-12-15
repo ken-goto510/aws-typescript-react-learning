@@ -9,8 +9,15 @@ import type { ApiError } from "./apiClient";
 export function buildQuery(
   params: Record<string, string | number | undefined>,
 ): string {
-  void params;
-  return "";
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined) {
+      return; // undefined のキーは飛ばす
+    }
+    searchParams.append(key, String(value));
+  });
+  const s = searchParams.toString();
+  return s === "" ? "" : `?${s}`;
 }
 
 // TODO: リトライしてよい失敗か判定する。attempt は 0 始まり。
@@ -18,7 +25,15 @@ export function buildQuery(
 // - network は可、parse は不可
 // - http は 5xx のみ可（4xx は不可）
 export function shouldRetry(error: ApiError, attempt: number): boolean {
-  void error;
-  void attempt;
-  return false;
+  if(attempt >= 2){
+    return false;
+  }
+  switch(error.kind){
+    case "network":
+      return true;
+    case "http":
+      return error.status >= 500 && error.status < 600 
+    case "parse":
+      return false;
+  }
 }

@@ -21,10 +21,27 @@ export function useFetchUser(
   fetcher: Fetcher,
   id: number | null,
 ): FetchUserState {
-  const [state] = useState<FetchUserState>({ status: "idle" });
+  const [state,setState] = useState<FetchUserState>({ status: "idle" });
+  
   useEffect(() => {
-    void fetchUser;
-    // TODO: ここに取得処理とクリーンアップを書く
+    let cancelled = false;
+    if(id == null){
+      return;
+    }
+    setState({ status: "loading" })
+    const run = async () => {
+      const res = await fetchUser(fetcher, id);
+      if(cancelled){
+        return;
+      }
+      if(res.ok){
+        setState({ status: "success", user: res.data })
+      }else{
+        setState({ status: "error", error: res.error })
+      }
+    };
+    void run();
+    return () => {cancelled = true};
   }, [fetcher, id]);
   return state;
 }
