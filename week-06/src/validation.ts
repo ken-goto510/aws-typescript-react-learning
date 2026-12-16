@@ -25,6 +25,25 @@ export type SignupFormErrors = Partial<
 export function validateSignupForm(
   values: SignupFormValues,
 ): SignupFormErrors {
-  void values;
-  return {};
+
+  const error:SignupFormErrors = {};
+  if(values.name.trim() == ""){
+    error.name = "名前を入力してください"
+  }
+  if(values.email === "" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)){
+    error.email = "メールアドレスの形式が不正です"
+  }
+  if(values.password.length < 8){
+    error.password = "パスワードの長さが足りません"
+  }
+  if(values.confirmPassword != values.password){
+    error.confirmPassword = "パスワードが正しくありません"
+  }
+  if (values.age !== "") {
+    const n = Number(values.age);
+    if (!Number.isInteger(n) || n < 0 || n > 150) {
+      error.age = "年齢が不正です";
+    }
+  }
+  return error;
 }

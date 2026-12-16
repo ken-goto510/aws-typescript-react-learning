@@ -38,35 +38,52 @@ const initialValues: SignupFormValues = {
 //   - 成功したら success、例外を捕まえたら error（message は
 //     例外が Error ならその message、そうでなければ固定文言）
 export function useSignupForm() {
-  const [values] = useState<SignupFormValues>(initialValues);
-  const [touched] = useState<Touched>({});
-  const [submitState] = useState<SubmitState>({ status: "idle" });
+  const [values,setValues] = useState<SignupFormValues>(initialValues);
+  const [touched,setTouched] = useState<Touched>({});
+  const [submitState,setSubmitState] = useState<SubmitState>({ status: "idle" });
 
   void validateSignupForm;
   void toPayload;
 
-  const errors: SignupFormErrors = {};
+  const errors: SignupFormErrors = validateSignupForm(values);
   const visibleErrors: SignupFormErrors = {};
+  for(const key of Object.keys(errors) as (keyof SignupFormValues)[]){
+    if(touched[key]){
+      visibleErrors[key] = errors[key]
+    }
+  }
 
   function handleChange<K extends keyof SignupFormValues>(
     field: K,
     value: SignupFormValues[K],
   ): void {
-    void field;
-    void value;
-    // TODO: values を更新する
+    setValues({...values, [field]:value});
   }
 
   function handleBlur(field: keyof SignupFormValues): void {
-    void field;
-    // TODO: touched を更新する
+    setTouched({...touched,[field]:true})
   }
 
   async function handleSubmit(
     onSubmit: (payload: SignupPayload) => Promise<void>,
   ): Promise<void> {
     void onSubmit;
-    // TODO: 検証 → 送信 → submitState の遷移
+    if (submitState.status === "submitting") return;
+    const allTouched:Touched = {}
+    for(const key of Object.keys(values) as (keyof Touched)[]){
+      allTouched[key] = true
+    }
+    setTouched(allTouched);
+    if(Object.keys(errors).length > 0){
+      return;
+    }
+    setSubmitState({ status: "submitting" })
+    try{
+      await onSubmit(toPayload(values))
+      setSubmitState({status: "success"})
+    }catch(e){
+      setSubmitState({ status: "error", message: e instanceof Error ? e.message : "送信に失敗しました"});
+    }
   }
 
   return {

@@ -18,6 +18,9 @@ export type SignupPayload = {
 //   入っていれば number に変換する
 //   （Number("") は 0 になるので、空文字を先に分岐すること）
 export function toPayload(values: SignupFormValues): SignupPayload {
-  void values;
-  return { name: "", email: "", password: "" };
+  const payLoad:SignupPayload =  { name: values.name.trim(), email: values.email.trim().toLowerCase(), password: values.password};
+  if(values.age.trim() !== ""){
+    payLoad.age = Number(values.age);
+  }
+  return payLoad;
 }
