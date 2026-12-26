@@ -17,7 +17,21 @@ export type ArchitectureConfig = {
 };
 
 export function checkArchitecture(config: ArchitectureConfig): string[] {
-  // TODO: 実装する
-  void config;
-  return [];
+  const problem:string[] = []
+  if(config.rds.publiclyAccessible){
+    problem.push("RDSがパブリックアクセス可能")
+  }
+  if(config.env == "prod" && config.rds.multiAz == false){
+    problem.push("本番でRDSがシングルAZ")
+  }
+  if(config.cloudFront.originProtocol == "http"){
+    problem.push("CloudFrontのオリジンがhttp")
+  }
+  if(config.ecs.secretSource == "env-plaintext"){
+    problem.push("シークレットを環境変数に平文で置いている")
+  }
+  if(config.ecs.subnet == "public" && config.ecs.behindAlb == false){
+    problem.push("ECSタスクがパブリックサブネット配置でALB経由でない")
+  }
+  return problem;
 }

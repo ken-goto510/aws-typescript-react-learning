@@ -3,8 +3,29 @@
 // 組み合わせ表はREADME参照。
 export function isValidTaskSize(cpu: number, memoryMiB: number): boolean {
   // TODO: 実装する
-  void cpu;
-  void memoryMiB;
+  const judge = (startNumber: number, maxNumber: number, memoryMiBSize: number) => {
+    for (let m = startNumber; m <= maxNumber; m += 1024) {
+      if (memoryMiBSize === m) {
+        return true;
+      }
+    }
+    return false;
+  }
+  switch(cpu){
+    case 256:
+      if(memoryMiB == 512 || memoryMiB == 1024 || memoryMiB == 2048){
+        return true;
+      }
+      return false;
+    case 512:
+      return judge(1024, 4096, memoryMiB);
+    case 1024:
+      return judge(2048, 8192, memoryMiB);
+    case 2048:
+      return judge(4096, 16384, memoryMiB);
+    case 4096:
+      return judge(8192, 30720, memoryMiB);
+  }
   return false;
 }
 
@@ -19,6 +40,8 @@ export type CostInput = {
 
 export function estimateMonthlyCostUsd(input: CostInput): number {
   // TODO: 実装する
-  void input;
-  return 0;
+  const vCpu:number = input.cpu / 1024
+  const GigaByte:number = input.memoryMiB / 1024
+  const cost:number = input.desiredCount * (GigaByte * 0.004445 + vCpu * 0.04048)  * input.hoursPerMonth
+  return Math.round(cost * 100) / 100;
 }
